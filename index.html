@@ -2,892 +2,707 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>Eid Mubarak – Day 2 | Saqib Developer</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Cormorant+Garamond:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <!-- GSAP & Three.js & Canvas Confetti -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #0a0a1a;
-            color: #fff;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        /* Preloader */
-        .preloader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #050510;
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: opacity 0.8s ease;
-        }
-        .preloader.hide {
-            opacity: 0;
-            pointer-events: none;
-        }
-        .preloader-content {
-            text-align: center;
-        }
-        .preloader .moon-loader {
-            font-size: 4rem;
-            animation: spinGlow 1.2s ease-in-out infinite;
-            color: #ffd966;
-        }
-        @keyframes spinGlow {
-            0% { transform: rotate(0deg); text-shadow: 0 0 5px #ffd966; }
-            100% { transform: rotate(360deg); text-shadow: 0 0 25px #ffaa33; }
-        }
-
-        /* 3D Canvas Background */
-        #canvas-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-        }
-
-        /* Main Content */
-        .main-content {
-            position: relative;
-            z-index: 10;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
-
-        /* Glass Card Container */
-        .glass-card {
-            background: rgba(8, 8, 20, 0.75);
-            backdrop-filter: blur(16px);
-            border-radius: 2rem;
-            border: 1px solid rgba(255, 215, 100, 0.4);
-            padding: 1.8rem;
-            max-width: 600px;
-            width: 100%;
-            text-align: center;
-            transition: transform 0.3s ease;
-            animation: fadeInUp 0.6s ease;
-        }
-        .glass-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(255, 215, 100, 0.7);
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
-        }
-
-        /* Sections */
-        .section {
-            display: none;
-            animation: fadeSlideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-        }
-        .section.active {
-            display: block;
-        }
-
-        /* Typography */
-        .glow-text {
-            font-size: 3rem;
-            font-family: 'Cormorant Garamond', serif;
-            font-weight: 800;
-            background: linear-gradient(135deg, #FFE6B0, #FFB347, #FFD966);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
-            margin-bottom: 1rem;
-        }
-        .arabic {
-            font-family: 'Amiri', serif;
-            font-size: 1.6rem;
-            color: #ffe0a3;
-            margin-bottom: 1rem;
-        }
-        .subtitle {
-            font-size: 1.1rem;
-            color: #ffd966;
-            margin-bottom: 2rem;
-        }
-
-        /* Buttons */
-        .btn-glow {
-            background: linear-gradient(135deg, #ffd966, #ffaa33);
-            border: none;
-            padding: 0.9rem 2rem;
-            border-radius: 60px;
-            font-size: 1rem;
-            font-weight: 700;
-            color: #1e1e2a;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            position: relative;
-            overflow: hidden;
-        }
-        .btn-glow:active {
-            transform: scale(0.97);
-        }
-        .ripple {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.6);
-            transform: scale(0);
-            animation: rippleAnim 0.6s linear;
-            pointer-events: none;
-        }
-        @keyframes rippleAnim {
-            to { transform: scale(4); opacity: 0; }
-        }
-
-        /* Gender Buttons */
-        .gender-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin: 1.5rem 0;
-        }
-        .gender-btn {
-            background: rgba(255, 215, 100, 0.15);
-            border: 2px solid rgba(255, 215, 100, 0.5);
-            border-radius: 1.2rem;
-            padding: 0.8rem;
-            width: 120px;
-            cursor: pointer;
-            transition: 0.3s;
-            text-align: center;
-        }
-        .gender-btn:active {
-            transform: scale(0.96);
-        }
-        .gender-btn i {
-            font-size: 2rem;
-            margin-bottom: 0.4rem;
-            display: block;
-        }
-
-        /* Form Input */
-        .input-group {
-            margin: 1.8rem 0;
-        }
-        .input-group input {
-            width: 100%;
-            padding: 0.9rem;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 215, 100, 0.5);
-            border-radius: 1rem;
-            color: #fff;
-            font-size: 1rem;
-            outline: none;
-            text-align: center;
-        }
-        .input-group input:focus {
-            border-color: #ffd966;
-            box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
-        }
-
-        /* Fingerprint */
-        .fingerprint-container {
-            text-align: center;
-            padding: 1rem 0;
-        }
-        .fingerprint-icon {
-            font-size: 4.5rem;
-            color: #ffd966;
-            cursor: pointer;
-            transition: all 0.3s;
-            animation: pulse 1.5s ease-in-out infinite;
-            display: inline-block;
-        }
-        .fingerprint-icon.active {
-            color: #4caf50;
-            animation: none;
-            transform: scale(1.1);
-        }
-        .progress-bar {
-            width: 80%;
-            height: 4px;
-            background: rgba(255,215,100,0.3);
-            border-radius: 2px;
-            margin: 1rem auto;
-            overflow: hidden;
-            display: none;
-        }
-        .progress-fill {
-            width: 0%;
-            height: 100%;
-            background: #ffd966;
-            transition: width 0.1s linear;
-        }
-
-        /* Message Screen */
-        .personal-message {
-            font-size: 1.5rem;
-            font-family: 'Cormorant Garamond', serif;
-            color: #ffd966;
-            margin: 1rem 0;
-        }
-
-        /* Gift Screen */
-        .gift-screen {
-            text-align: center;
-        }
-        #giftCanvas {
-            width: 180px;
-            height: 180px;
-            margin: 1rem auto;
-            display: block;
-        }
-        .final-blessing {
-            margin-top: 1rem;
-            font-size: 0.95rem;
-            color: #ffd966;
-            padding: 0.5rem;
-            background: rgba(255,215,100,0.1);
-            border-radius: 1rem;
-        }
-        .message-area {
-            margin-top: 1.5rem;
-            padding: 1rem;
-            background: rgba(255,255,255,0.05);
-            border-radius: 1rem;
-        }
-        .message-area textarea {
-            width: 100%;
-            padding: 0.8rem;
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,215,100,0.5);
-            border-radius: 1rem;
-            color: #fff;
-            font-size: 0.85rem;
-            resize: vertical;
-            outline: none;
-        }
-        .send-message-btn {
-            margin-top: 0.8rem;
-            background: rgba(255,215,100,0.2);
-            border: 1px solid #ffd966;
-            padding: 0.5rem 1rem;
-            border-radius: 2rem;
-            color: #ffd966;
-            cursor: pointer;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 1.8rem;
-            font-size: 0.7rem;
-            opacity: 0.7;
-        }
-
-        /* Modal */
-        .message-modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            backdrop-filter: blur(8px);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
-        }
-        .message-modal.active {
-            display: flex;
-        }
-        .modal-card {
-            background: linear-gradient(145deg, #1e1e2e, #151525);
-            border-radius: 2rem;
-            padding: 1.5rem;
-            max-width: 350px;
-            text-align: center;
-            border: 1px solid #ffd966;
-        }
-        .modal-card i {
-            font-size: 2.5rem;
-            color: #ffd966;
-        }
-
-        /* Animations */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-        .heart {
-            position: fixed;
-            font-size: 18px;
-            color: #ff6b6b;
-            animation: floatUp 2s ease-out forwards;
-            pointer-events: none;
-            z-index: 1000;
-        }
-        @keyframes floatUp {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-80px) scale(1.3); opacity: 0; }
-        }
-
-        @media (max-width: 600px) {
-            .glass-card { padding: 1.2rem; }
-            .glow-text { font-size: 2rem; }
-            .arabic { font-size: 1.3rem; }
-            .gender-btn { width: 100px; padding: 0.6rem; }
-            .personal-message { font-size: 1.2rem; }
-            .btn-glow { padding: 0.7rem 1.5rem; font-size: 0.9rem; }
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abdullah Sattar — Web Developer & Ecommerce Expert</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
-
-    <!-- Preloader -->
-    <div id="preloader" class="preloader">
-        <div class="preloader-content">
-            <i class="fas fa-moon moon-loader"></i>
-            <p style="margin-top: 1rem; color: #ffd966;">Eid Day 2 Loading...</p>
+    <!-- ============ NAVBAR ============ -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <span class="logo-text">A<span class="logo-dot">.</span></span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#skills" class="nav-link">Skills</a></li>
+                <li><a href="#services" class="nav-link">Services</a></li>
+                <li><a href="#portfolio" class="nav-link">Portfolio</a></li>
+                <li><a href="#experience" class="nav-link">Experience</a></li>
+                <li><a href="#testimonials" class="nav-link">Testimonials</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span class="hamburger"></span>
+            </button>
         </div>
-    </div>
+    </nav>
 
-    <!-- 3D Canvas Background -->
-    <div id="canvas-container"></div>
-
-    <div class="main-content">
-        <div class="glass-card">
-            <!-- Landing -->
-            <div id="landingSection" class="section active">
-                <div class="glow-text">Eid Mubarak – Day 2 🌙✨</div>
-                <div class="arabic">عید مبارک – اليوم الثاني</div>
-                <div class="subtitle">May your second day of Eid be filled with joy and blessings</div>
-                <button class="btn-glow" id="getGiftBtn"><i class="fas fa-gift"></i> Get Your Gift</button>
-                <div class="footer">
-                    <i class="fas fa-code"></i> Developed by <strong>Saqib Developer</strong>
+    <!-- ============ HERO SECTION ============ -->
+    <section class="hero" id="home">
+        <div class="hero-bg-effects">
+            <div class="hero-orb hero-orb-1"></div>
+            <div class="hero-orb hero-orb-2"></div>
+            <div class="hero-orb hero-orb-3"></div>
+            <div class="hero-grid"></div>
+        </div>
+        <div class="container hero-container">
+            <div class="hero-content" data-animate="fade-right">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>
+                    Available for Projects
                 </div>
-            </div>
-
-            <!-- Gender Selection -->
-            <div id="genderSection" class="section">
-                <div class="glow-text" style="font-size: 2rem;">Select Your Gender</div>
-                <div class="gender-buttons">
-                    <div class="gender-btn" data-gender="male">
-                        <i class="fas fa-male"></i>
-                        <span>Male</span>
+                <h1 class="hero-title">
+                    Hi, I'm
+                    <span class="hero-name">Abdullah</span>
+                </h1>
+                <p class="hero-subtitle">Web Developer &bull; Ecommerce Expert &bull; Digital Consultant</p>
+                <p class="hero-tagline">I help businesses grow and scale online with high-converting websites and powerful ecommerce solutions.</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="50">0</span><span class="stat-suffix">+</span>
+                        <span class="stat-label">Projects Completed</span>
                     </div>
-                    <div class="gender-btn" data-gender="female">
-                        <i class="fas fa-female"></i>
-                        <span>Female</span>
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="40">0</span><span class="stat-suffix">+</span>
+                        <span class="stat-label">Happy Clients</span>
                     </div>
-                </div>
-                <div class="footer">
-                    <i class="fas fa-code"></i> Developed by <strong>Saqib Developer</strong>
-                </div>
-            </div>
-
-            <!-- Name Input -->
-            <div id="nameSection" class="section">
-                <div class="glow-text" style="font-size: 1.8rem;">What's Your Name?</div>
-                <div class="input-group">
-                    <input type="text" id="userName" placeholder="Enter your name" autocomplete="off">
-                </div>
-                <button class="btn-glow" id="nameNextBtn"><i class="fas fa-arrow-right"></i> Continue</button>
-                <div class="footer">
-                    <i class="fas fa-code"></i> Developed by <strong>Saqib Developer</strong>
-                </div>
-            </div>
-
-            <!-- Fingerprint -->
-            <div id="fingerprintSection" class="section">
-                <div class="fingerprint-container">
-                    <div class="fingerprint-icon" id="fingerprintIcon">
-                        <i class="fas fa-fingerprint"></i>
-                    </div>
-                    <div class="fingerprint-text">Place your finger to verify</div>
-                    <div id="fingerprintStatus" style="font-size: 0.8rem; margin-top: 0.5rem;"></div>
-                    <div class="progress-bar" id="progressBar">
-                        <div class="progress-fill" id="progressFill"></div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="5">0</span><span class="stat-suffix">+</span>
+                        <span class="stat-label">Years Experience</span>
                     </div>
                 </div>
-                <div class="footer">
-                    <i class="fas fa-code"></i> Developed by <strong>Saqib Developer</strong>
+                <div class="hero-buttons">
+                    <a href="#contact" class="btn btn-primary">
+                        <span>Hire Me</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="#portfolio" class="btn btn-outline">
+                        <span>View Portfolio</span>
+                        <i class="fas fa-briefcase"></i>
+                    </a>
                 </div>
             </div>
-
-            <!-- Personalized Message -->
-            <div id="messageSection" class="section">
-                <div class="personal-message" id="personalMsg"></div>
-                <button class="btn-glow" id="openGiftBtn"><i class="fas fa-gift"></i> Open Your Gift</button>
-                <div class="footer">
-                    <i class="fas fa-code"></i> Developed by <strong>Saqib Developer</strong>
+            <div class="hero-image" data-animate="fade-left">
+                <div class="hero-image-wrapper">
+                    <div class="hero-image-glow"></div>
+                    <div class="hero-image-border"></div>
+                    <img src="https://via.placeholder.com/500x600/1a1a2e/ffffff?text=Abdullah" alt="Muhammad Abdullah Sattar" class="hero-photo">
                 </div>
-            </div>
-
-            <!-- Gift & Blessing -->
-            <div id="giftSection" class="section">
-                <div class="gift-screen">
-                    <canvas id="giftCanvas" width="180" height="180"></canvas>
-                    <div class="final-blessing" id="finalBlessing"></div>
-                    <div class="message-area">
-                        <textarea id="eidMessage" rows="2" placeholder="Send your Eid wishes or a prayer for a loved one..."></textarea>
-                        <button class="send-message-btn" id="sendMessageBtn"><i class="fas fa-paper-plane"></i> Send Blessing</button>
-                    </div>
-                    <button class="btn-glow" id="finalRestartBtn" style="margin-top: 1rem; background: #ffd966;"><i class="fas fa-redo-alt"></i> Celebrate Again</button>
+                <div class="hero-floating-card card-1">
+                    <i class="fas fa-code"></i>
+                    <span>Web Developer</span>
                 </div>
-                <div class="footer">
-                    <i class="fas fa-code"></i> Developed by <strong>Saqib Developer</strong>
+                <div class="hero-floating-card card-2">
+                    <i class="fas fa-store"></i>
+                    <span>Ecommerce Expert</span>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Modal -->
-    <div id="messageModal" class="message-modal">
-        <div class="modal-card">
-            <i class="fas fa-heart"></i>
-            <h2 style="margin: 1rem 0;">✨ Blessing Sent! ✨</h2>
-            <p id="modalMessageText"></p>
-            <button id="closeModalBtn" style="margin-top: 1rem; background: #ffd966; border: none; padding: 0.5rem 1.2rem; border-radius: 2rem; cursor: pointer;">Close</button>
+        <div class="hero-scroll-indicator">
+            <div class="scroll-mouse">
+                <div class="scroll-wheel"></div>
+            </div>
+            <span>Scroll Down</span>
         </div>
-    </div>
+    </section>
 
-    <!-- Three.js Background -->
-    <script>
-        const container = document.getElementById('canvas-container');
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x050510);
-        scene.fog = new THREE.FogExp2(0x050510, 0.0025);
+    <!-- ============ ABOUT SECTION ============ -->
+    <section class="section about" id="about">
+        <div class="container">
+            <div class="section-header" data-animate="fade-up">
+                <span class="section-tag">Get To Know Me</span>
+                <h2 class="section-title">About <span class="highlight">Me</span></h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="about-grid">
+                <div class="about-image" data-animate="fade-right">
+                    <div class="about-image-wrapper">
+                        <img src="https://via.placeholder.com/500x600/1a1a2e/ffffff?text=About+Abdullah" alt="About Abdullah">
+                        <div class="about-experience-badge">
+                            <span class="exp-number">5+</span>
+                            <span class="exp-text">Years of<br>Experience</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-content" data-animate="fade-left">
+                    <h3 class="about-heading">Transforming Ideas Into Digital Reality</h3>
+                    <p class="about-text">
+                        With over <strong>4–5 years of professional experience</strong>, I have established myself as a results-driven web developer and ecommerce strategist who delivers measurable outcomes. From crafting pixel-perfect websites to building high-converting online stores, I bring a unique blend of technical expertise and business acumen to every project.
+                    </p>
+                    <p class="about-text">
+                        I've had the privilege of working with <strong>clients across the globe</strong> — from ambitious startups to established enterprises — helping them establish and scale their digital presence. My approach combines cutting-edge technology with proven marketing strategies, ensuring that every solution I deliver not only looks exceptional but also drives real business growth.
+                    </p>
+                    <p class="about-text">
+                        Whether it's developing a complete WordPress website, launching a Shopify store, setting up a TikTok Shop, or navigating the complexities of Amazon and eBay marketplaces — I handle complex, multi-platform projects with precision and professionalism. <strong>Client satisfaction isn't just a goal; it's the standard I never compromise on.</strong>
+                    </p>
+                    <div class="about-info-grid">
+                        <div class="about-info-item">
+                            <i class="fas fa-user"></i>
+                            <div>
+                                <span class="info-label">Name</span>
+                                <span class="info-value">Muhammad Abdullah Sattar</span>
+                            </div>
+                        </div>
+                        <div class="about-info-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <span class="info-label">Email</span>
+                                <span class="info-value">masglobalsetup@gmail.com</span>
+                            </div>
+                        </div>
+                        <div class="about-info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <span class="info-label">Location</span>
+                                <span class="info-value">Available Worldwide</span>
+                            </div>
+                        </div>
+                        <div class="about-info-item">
+                            <i class="fas fa-briefcase"></i>
+                            <div>
+                                <span class="info-label">Freelance</span>
+                                <span class="info-value">Available</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#contact" class="btn btn-primary">
+                        <span>Let's Talk</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(0, 2, 14);
+    <!-- ============ SKILLS SECTION ============ -->
+    <section class="section skills" id="skills">
+        <div class="container">
+            <div class="section-header" data-animate="fade-up">
+                <span class="section-tag">What I Know</span>
+                <h2 class="section-title">My <span class="highlight">Skills</span></h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-card" data-animate="fade-up" data-delay="0">
+                    <div class="skill-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="skill-title">Frontend Development</h3>
+                    <p class="skill-desc">Building responsive, performant, and visually stunning websites with modern frontend technologies.</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">HTML5</span>
+                        <span class="skill-tag">CSS3</span>
+                        <span class="skill-tag">JavaScript</span>
+                        <span class="skill-tag">WordPress</span>
+                        <span class="skill-tag">Responsive Design</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-progress" data-progress="95"></div>
+                    </div>
+                </div>
+                <div class="skill-card" data-animate="fade-up" data-delay="100">
+                    <div class="skill-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h3 class="skill-title">Ecommerce Mastery</h3>
+                    <p class="skill-desc">End-to-end ecommerce solutions from store setup to scaling — across all major platforms.</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Shopify</span>
+                        <span class="skill-tag">Amazon</span>
+                        <span class="skill-tag">eBay</span>
+                        <span class="skill-tag">TikTok Shop</span>
+                        <span class="skill-tag">WooCommerce</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-progress" data-progress="90"></div>
+                    </div>
+                </div>
+                <div class="skill-card" data-animate="fade-up" data-delay="200">
+                    <div class="skill-icon">
+                        <i class="fab fa-tiktok"></i>
+                    </div>
+                    <h3 class="skill-title">TikTok Shop Growth</h3>
+                    <p class="skill-desc">Strategic TikTok Shop setup, product listing optimization, and viral growth management.</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Shop Setup</span>
+                        <span class="skill-tag">Product Listing</span>
+                        <span class="skill-tag">Growth Strategy</span>
+                        <span class="skill-tag">Analytics</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-progress" data-progress="88"></div>
+                    </div>
+                </div>
+                <div class="skill-card" data-animate="fade-up" data-delay="300">
+                    <div class="skill-icon">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <h3 class="skill-title">Graphic Design & Branding</h3>
+                    <p class="skill-desc">Crafting visual identities and brand assets that resonate with target audiences and drive recognition.</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Logo Design</span>
+                        <span class="skill-tag">Brand Identity</span>
+                        <span class="skill-tag">Social Media</span>
+                        <span class="skill-tag">UI/UX</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-progress" data-progress="85"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.shadowMap.enabled = true;
-        container.appendChild(renderer.domElement);
+    <!-- ============ SERVICES SECTION ============ -->
+    <section class="section services" id="services">
+        <div class="container">
+            <div class="section-header" data-animate="fade-up">
+                <span class="section-tag">What I Offer</span>
+                <h2 class="section-title">My <span class="highlight">Services</span></h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="services-grid">
+                <div class="service-card" data-animate="fade-up" data-delay="0">
+                    <div class="service-number">01</div>
+                    <div class="service-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h3 class="service-title">Website Development</h3>
+                    <p class="service-desc">Premium, conversion-optimized websites for businesses and personal brands. From sleek landing pages to full-featured corporate websites — built to impress and convert visitors into customers.</p>
+                    <ul class="service-features">
+                        <li><i class="fas fa-check"></i> Custom WordPress Development</li>
+                        <li><i class="fas fa-check"></i> Responsive & Mobile-First Design</li>
+                        <li><i class="fas fa-check"></i> SEO-Optimized Architecture</li>
+                        <li><i class="fas fa-check"></i> Speed & Performance Optimization</li>
+                    </ul>
+                    <a href="#contact" class="service-link">
+                        Get Started <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="service-card featured" data-animate="fade-up" data-delay="100">
+                    <div class="service-badge">Popular</div>
+                    <div class="service-number">02</div>
+                    <div class="service-icon">
+                        <i class="fab fa-tiktok"></i>
+                    </div>
+                    <h3 class="service-title">TikTok Shop Setup & Scaling</h3>
+                    <p class="service-desc">Tap into the explosive growth of TikTok commerce. I'll set up, optimize, and scale your TikTok Shop to maximize sales through the platform's viral potential.</p>
+                    <ul class="service-features">
+                        <li><i class="fas fa-check"></i> Complete Shop Setup</li>
+                        <li><i class="fas fa-check"></i> Product Listing Optimization</li>
+                        <li><i class="fas fa-check"></i> Growth & Marketing Strategy</li>
+                        <li><i class="fas fa-check"></i> Analytics & Performance Tracking</li>
+                    </ul>
+                    <a href="#contact" class="service-link">
+                        Get Started <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="service-card" data-animate="fade-up" data-delay="200">
+                    <div class="service-number">03</div>
+                    <div class="service-icon">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <h3 class="service-title">Ecommerce Store Development</h3>
+                    <p class="service-desc">Full-scale ecommerce solutions on Shopify, Amazon, and eBay. I build stores that are designed to sell — with optimized product pages, seamless checkout, and integrated payment systems.</p>
+                    <ul class="service-features">
+                        <li><i class="fas fa-check"></i> Shopify Store Development</li>
+                        <li><i class="fas fa-check"></i> Amazon & eBay Store Setup</li>
+                        <li><i class="fas fa-check"></i> Payment & Shipping Integration</li>
+                        <li><i class="fas fa-check"></i> Conversion Rate Optimization</li>
+                    </ul>
+                    <a href="#contact" class="service-link">
+                        Get Started <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="service-card" data-animate="fade-up" data-delay="300">
+                    <div class="service-number">04</div>
+                    <div class="service-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h3 class="service-title">Business Registration & Solutions</h3>
+                    <p class="service-desc">End-to-end business setup services including UK LTD and USA LLC registration. Get your business legally established with the right structure for international commerce.</p>
+                    <ul class="service-features">
+                        <li><i class="fas fa-check"></i> UK LTD Company Registration</li>
+                        <li><i class="fas fa-check"></i> USA LLC Formation</li>
+                        <li><i class="fas fa-check"></i> Business Banking Setup</li>
+                        <li><i class="fas fa-check"></i> Compliance & Documentation</li>
+                    </ul>
+                    <a href="#contact" class="service-link">
+                        Get Started <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        const ambient = new THREE.AmbientLight(0x222222);
-        scene.add(ambient);
-        const dirLight = new THREE.DirectionalLight(0xffeebb, 1.2);
-        dirLight.position.set(5, 8, 6);
-        dirLight.castShadow = true;
-        scene.add(dirLight);
-        const fillLight = new THREE.PointLight(0xffaa66, 0.6);
-        fillLight.position.set(-3, 3, 4);
-        scene.add(fillLight);
-        const goldLight = new THREE.PointLight(0xffaa33, 0.9);
-        goldLight.position.set(2, 2, 3);
-        scene.add(goldLight);
+    <!-- ============ PORTFOLIO SECTION ============ -->
+    <section class="section portfolio" id="portfolio">
+        <div class="container">
+            <div class="section-header" data-animate="fade-up">
+                <span class="section-tag">Recent Work</span>
+                <h2 class="section-title">My <span class="highlight">Portfolio</span></h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="portfolio-filters" data-animate="fade-up">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="web">Web Development</button>
+                <button class="filter-btn" data-filter="ecommerce">Ecommerce</button>
+                <button class="filter-btn" data-filter="branding">Branding</button>
+            </div>
+            <div class="portfolio-grid">
+                <div class="portfolio-item" data-category="web" data-animate="fade-up" data-delay="0">
+                    <div class="portfolio-image">
+                        <img src="https://via.placeholder.com/600x400/0d1b2a/4fc3f7?text=Corporate+Website" alt="Corporate Website Redesign">
+                        <div class="portfolio-overlay">
+                            <div class="portfolio-overlay-content">
+                                <span class="portfolio-category">Web Development</span>
+                                <h3 class="portfolio-title">Corporate Website Redesign</h3>
+                                <p class="portfolio-desc">Complete redesign of a multinational corporation's web presence with modern UI/UX, resulting in 40% increased engagement.</p>
+                                <a href="#" class="portfolio-link"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="ecommerce" data-animate="fade-up" data-delay="100">
+                    <div class="portfolio-image">
+                        <img src="https://via.placeholder.com/600x400/0d1b2a/81c784?text=Shopify+Store" alt="Shopify Fashion Store">
+                        <div class="portfolio-overlay">
+                            <div class="portfolio-overlay-content">
+                                <span class="portfolio-category">Ecommerce</span>
+                                <h3 class="portfolio-title">Shopify Fashion Store</h3>
+                                <p class="portfolio-desc">High-converting Shopify store for a premium fashion brand with custom theme development and integrated marketing tools.</p>
+                                <a href="#" class="portfolio-link"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="branding" data-animate="fade-up" data-delay="200">
+                    <div class="portfolio-image">
+                        <img src="https://via.placeholder.com/600x400/0d1b2a/ffb74d?text=Brand+Identity" alt="Brand Identity Package">
+                        <div class="portfolio-overlay">
+                            <div class="portfolio-overlay-content">
+                                <span class="portfolio-category">Branding</span>
+                                <h3 class="portfolio-title">Brand Identity Package</h3>
+                                <p class="portfolio-desc">Complete brand identity design including logo, color palette, typography, and brand guidelines for a tech startup.</p>
+                                <a href="#" class="portfolio-link"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="ecommerce" data-animate="fade-up" data-delay="0">
+                    <div class="portfolio-image">
+                        <img src="https://via.placeholder.com/600x400/0d1b2a/e57373?text=TikTok+Shop" alt="TikTok Shop Launch">
+                        <div class="portfolio-overlay">
+                            <div class="portfolio-overlay-content">
+                                <span class="portfolio-category">Ecommerce</span>
+                                <h3 class="portfolio-title">TikTok Shop Launch</h3>
+                                <p class="portfolio-desc">Strategic TikTok Shop setup and scaling that generated $50K+ revenue within the first 3 months of launch.</p>
+                                <a href="#" class="portfolio-link"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="web" data-animate="fade-up" data-delay="100">
+                    <div class="portfolio-image">
+                        <img src="https://via.placeholder.com/600x400/0d1b2a/ba68c8?text=WordPress+Site" alt="WordPress Business Site">
+                        <div class="portfolio-overlay">
+                            <div class="portfolio-overlay-content">
+                                <span class="portfolio-category">Web Development</span>
+                                <h3 class="portfolio-title">WordPress Business Site</h3>
+                                <p class="portfolio-desc">Custom WordPress website with advanced booking system, payment integration, and multi-language support for a consulting firm.</p>
+                                <a href="#" class="portfolio-link"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="ecommerce" data-animate="fade-up" data-delay="200">
+                    <div class="portfolio-image">
+                        <img src="https://via.placeholder.com/600x400/0d1b2a/4db6ac?text=Amazon+Store" alt="Amazon Storefront">
+                        <div class="portfolio-overlay">
+                            <div class="portfolio-overlay-content">
+                                <span class="portfolio-category">Ecommerce</span>
+                                <h3 class="portfolio-title">Amazon Storefront</h3>
+                                <p class="portfolio-desc">Full Amazon seller account setup with optimized product listings, A+ content, and PPC advertising strategy.</p>
+                                <a href="#" class="portfolio-link"><i class="fas fa-external-link-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        const moonGroup = new THREE.Group();
-        const moonBody = new THREE.Mesh(new THREE.SphereGeometry(0.65, 64, 64), new THREE.MeshStandardMaterial({ color: 0xfff3c9, emissive: 0xffaa55, emissiveIntensity: 0.25 }));
-        const moonCut = new THREE.Mesh(new THREE.SphereGeometry(0.6, 64, 64), new THREE.MeshStandardMaterial({ color: 0x050510 }));
-        moonCut.position.set(0.32, 0.15, 0.2);
-        moonGroup.add(moonBody, moonCut);
-        moonGroup.position.set(2.6, 2.2, -2);
-        scene.add(moonGroup);
+    <!-- ============ EXPERIENCE SECTION ============ -->
+    <section class="section experience" id="experience">
+        <div class="container">
+            <div class="section-header" data-animate="fade-up">
+                <span class="section-tag">My Journey</span>
+                <h2 class="section-title">Professional <span class="highlight">Experience</span></h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item" data-animate="fade-right">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">2022 — Present</div>
+                        <h3 class="timeline-title">Senior Web Developer & Digital Consultant</h3>
+                        <p class="timeline-company">Freelance &bull; Global Clients</p>
+                        <p class="timeline-desc">Leading complex web development and ecommerce projects for international clients. Built and launched 20+ websites and online stores with a focus on conversion optimization and user experience.</p>
+                        <div class="timeline-tags">
+                            <span>WordPress</span>
+                            <span>Shopify</span>
+                            <span>Ecommerce</span>
+                            <span>Consulting</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item" data-animate="fade-left">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">2021 — 2022</div>
+                        <h3 class="timeline-title">Ecommerce Specialist</h3>
+                        <p class="timeline-company">Multiple Brands &bull; UK & USA Markets</p>
+                        <p class="timeline-desc">Managed and scaled ecommerce operations across Shopify, Amazon, and eBay for multiple brands. Specialized in TikTok Shop launches, achieving rapid growth and strong ROI for clients.</p>
+                        <div class="timeline-tags">
+                            <span>Amazon</span>
+                            <span>eBay</span>
+                            <span>TikTok Shop</span>
+                            <span>Scaling</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item" data-animate="fade-right">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">2020 — 2021</div>
+                        <h3 class="timeline-title">Graphic Designer & Brand Strategist</h3>
+                        <p class="timeline-company">Agency & Freelance</p>
+                        <p class="timeline-desc">Created 100+ graphic designs including logos, social media kits, and complete brand identity packages. Developed a deep understanding of visual communication and brand psychology.</p>
+                        <div class="timeline-tags">
+                            <span>Logo Design</span>
+                            <span>Branding</span>
+                            <span>Social Media</span>
+                            <span>UI/UX</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item" data-animate="fade-left">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">2019 — 2020</div>
+                        <h3 class="timeline-title">Junior Web Developer</h3>
+                        <p class="timeline-company">Freelance &bull; Local & International Clients</p>
+                        <p class="timeline-desc">Started professional journey building websites for small businesses and startups. Mastered HTML, CSS, JavaScript, and WordPress while developing a strong portfolio of client work.</p>
+                        <div class="timeline-tags">
+                            <span>HTML/CSS</span>
+                            <span>JavaScript</span>
+                            <span>WordPress</span>
+                            <span>Freelance</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        const lanternMat = new THREE.MeshStandardMaterial({ color: 0xdd9944, metalness: 0.6 });
-        function createLantern(x, y, z, scale = 1) {
-            const group = new THREE.Group();
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3 * scale, 0.45 * scale, 0.8 * scale, 16), lanternMat);
-            const top = new THREE.Mesh(new THREE.ConeGeometry(0.34 * scale, 0.22 * scale, 12), lanternMat);
-            top.position.y = 0.55 * scale;
-            group.add(body, top);
-            group.position.set(x, y, z);
-            return group;
-        }
-        const lanterns = [
-            createLantern(-2.2, 1.4, -1.7, 1),
-            createLantern(2.1, 1.2, -1.9, 0.9),
-            createLantern(0.5, 1.1, -2.3, 0.8),
-            createLantern(-1.2, 1.0, -2.5, 0.85),
-            createLantern(1.8, 0.9, -2.1, 0.9)
-        ];
-        lanterns.forEach(l => scene.add(l));
+    <!-- ============ TESTIMONIALS SECTION ============ -->
+    <section class="section testimonials" id="testimonials">
+        <div class="container">
+            <div class="section-header" data-animate="fade-up">
+                <span class="section-tag">Client Reviews</span>
+                <h2 class="section-title">What Clients <span class="highlight">Say</span></h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card" data-animate="fade-up" data-delay="0">
+                    <div class="testimonial-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">"Abdullah completely transformed our online presence. Our new website is stunning and has tripled our lead generation. His understanding of both design and business is exceptional. Highly recommended!"</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">
+                            <img src="https://via.placeholder.com/60x60/0d1b2a/4fc3f7?text=JC" alt="James Carter">
+                        </div>
+                        <div>
+                            <h4 class="testimonial-name">James Carter</h4>
+                            <span class="testimonial-role">CEO, Carter Digital Solutions — UK</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card" data-animate="fade-up" data-delay="100">
+                    <div class="testimonial-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">"Working with Abdullah on our TikTok Shop was a game changer. He set everything up perfectly and our sales exceeded expectations within the first month. Professional, responsive, and knows his craft inside out."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">
+                            <img src="https://via.placeholder.com/60x60/0d1b2a/81c784?text=SR" alt="Sarah Robinson">
+                        </div>
+                        <div>
+                            <h4 class="testimonial-name">Sarah Robinson</h4>
+                            <span class="testimonial-role">Founder, StyleVibe Boutique — USA</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card" data-animate="fade-up" data-delay="200">
+                    <div class="testimonial-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">"Abdullah handled our entire Shopify store development and Amazon setup. The attention to detail was incredible. He didn't just build a store — he built a revenue machine. Will definitely work with him again."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">
+                            <img src="https://via.placeholder.com/60x60/0d1b2a/ffb74d?text=AK" alt="Ahmed Khan">
+                        </div>
+                        <div>
+                            <h4 class="testimonial-name">Ahmed Khan</h4>
+                            <span class="testimonial-role">Director, Khan Enterprises — UAE</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card" data-animate="fade-up" data-delay="300">
+                    <div class="testimonial-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star half"></i>
+                    </div>
+                    <p class="testimonial-text">"From UK LTD registration to building our complete ecommerce ecosystem, Abdullah was exceptional at every step. His business knowledge combined with technical skills makes him a rare find in the freelance world."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">
+                            <img src="https://via.placeholder.com/60x60/0d1b2a/ba68c8?text=EW" alt="Emily Watson">
+                        </div>
+                        <div>
+                            <h4 class="testimonial-name">Emily Watson</h4>
+                            <span class="testimonial-role">Co-Founder, Luxe Commerce — UK</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        const starCount = 1200;
-        const starGeo = new THREE.BufferGeometry();
-        const starPos = new Float32Array(starCount * 3);
-        for (let i = 0; i < starCount; i++) {
-            starPos[i*3] = (Math.random() - 0.5) * 60;
-            starPos[i*3+1] = (Math.random() - 0.5) * 30 + 1;
-            starPos[i*3+2] = (Math.random() - 0.5) * 50 - 15;
-        }
-        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        const starsMat = new THREE.PointsMaterial({ color: 0xffdd99, size: 0.045, transparent: true, blending: THREE.AdditiveBlending });
-        const stars = new THREE.Points(starGeo, starsMat);
-        scene.add(stars);
+    <!-- ============ CONTACT SECTION ============ -->
+    <section class="section contact" id="contact">
+        <div class="container">
+            <div class="section-header" data-animate="fade-up">
+                <span class="section-tag">Get In Touch</span>
+                <h2 class="section-title">Let's <span class="highlight">Connect</span></h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info" data-animate="fade-right">
+                    <h3 class="contact-heading">Let's Build Something Amazing Together</h3>
+                    <p class="contact-text">Have a project in mind? Let's discuss how I can help you achieve your digital goals. I'm just a message away.</p>
+                    <div class="contact-cards">
+                        <a href="https://wa.me/923426871695" target="_blank" class="contact-card">
+                            <div class="contact-card-icon">
+                                <i class="fab fa-whatsapp"></i>
+                            </div>
+                            <div>
+                                <span class="contact-card-label">WhatsApp</span>
+                                <span class="contact-card-value">+92 342 6871695</span>
+                            </div>
+                        </a>
+                        <a href="mailto:masglobalsetup@gmail.com" class="contact-card">
+                            <div class="contact-card-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <span class="contact-card-label">Email</span>
+                                <span class="contact-card-value">masglobalsetup@gmail.com</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="contact-social">
+                        <span class="social-label">Follow Me</span>
+                        <div class="social-links">
+                            <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form-wrapper" data-animate="fade-left">
+                    <form class="contact-form" id="contactForm">
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="name" placeholder=" " required>
+                            <label class="form-label" for="name">Your Name</label>
+                            <div class="form-line"></div>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" class="form-input" id="email" placeholder=" " required>
+                            <label class="form-label" for="email">Your Email</label>
+                            <div class="form-line"></div>
+                        </div>
+                        <div class="form-group">
+                            <textarea class="form-input form-textarea" id="message" placeholder=" " required></textarea>
+                            <label class="form-label" for="message">Your Message</label>
+                            <div class="form-line"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span>Send Message</span>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        const orbCount = 35;
-        const orbs = [];
-        for (let i = 0; i < orbCount; i++) {
-            const size = 0.08 + Math.random() * 0.09;
-            const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.12, 1, 0.55), emissive: 0xff6600, emissiveIntensity: 0.25 });
-            const sphere = new THREE.Mesh(new THREE.SphereGeometry(size, 24, 24), mat);
-            const radius = 2.4 + Math.random() * 1.8;
-            const angle = Math.random() * Math.PI * 2;
-            sphere.userData = {
-                radiusX: radius,
-                radiusZ: radius * (0.6 + Math.random() * 0.7),
-                angle: angle,
-                speed: 0.002 + Math.random() * 0.005,
-                ySpeed: 0.003 + Math.random() * 0.007,
-                yOffset: (Math.random() - 0.5) * 2.8,
-                startY: Math.random() * Math.PI * 2
-            };
-            sphere.position.x = Math.cos(angle) * radius;
-            sphere.position.z = Math.sin(angle) * radius;
-            sphere.position.y = Math.sin(sphere.userData.startY) * 1.2 + sphere.userData.yOffset;
-            scene.add(sphere);
-            orbs.push(sphere);
-        }
+    <!-- ============ FOOTER ============ -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="#" class="nav-logo">
+                        <span class="logo-text">A<span class="logo-dot">.</span></span>
+                    </a>
+                    <p class="footer-desc">Helping businesses grow online with premium web development and ecommerce solutions.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <a href="#about">About</a>
+                    <a href="#services">Services</a>
+                    <a href="#portfolio">Portfolio</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Services</h4>
+                    <a href="#services">Web Development</a>
+                    <a href="#services">TikTok Shop</a>
+                    <a href="#services">Ecommerce</a>
+                    <a href="#services">Business Setup</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Muhammad Abdullah Sattar. All Rights Reserved.</p>
+                <a href="#home" class="back-to-top" id="backToTop">
+                    <i class="fas fa-arrow-up"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
 
-        const knotGeo = new THREE.TorusKnotGeometry(1.15, 0.26, 200, 32, 3, 4);
-        const knotMat = new THREE.MeshStandardMaterial({ color: 0xffaa55, metalness: 0.8, emissive: 0x442200, emissiveIntensity: 0.28 });
-        const knot = new THREE.Mesh(knotGeo, knotMat);
-        knot.position.set(0, 0.5, 0);
-        scene.add(knot);
+    <!-- ============ FLOATING WHATSAPP BUTTON ============ -->
+    <a href="https://wa.me/923426871695" target="_blank" class="whatsapp-float" id="whatsappFloat">
+        <i class="fab fa-whatsapp"></i>
+        <span class="whatsapp-tooltip">Chat on WhatsApp</span>
+    </a>
 
-        let time = 0;
-        function animateScene() {
-            requestAnimationFrame(animateScene);
-            time += 0.012;
-            knot.rotation.x += 0.004;
-            knot.rotation.y += 0.007;
-            knot.rotation.z += 0.003;
-            moonGroup.rotation.z = Math.sin(time * 0.4) * 0.07;
-            moonGroup.rotation.y = Math.sin(time * 0.3) * 0.05;
-            stars.rotation.y += 0.0004;
-            lanterns.forEach((l, idx) => {
-                l.rotation.z = Math.sin(time * 0.6 + idx) * 0.06;
-                l.rotation.x = Math.cos(time * 0.5 + idx) * 0.04;
-            });
-            orbs.forEach(orb => {
-                const d = orb.userData;
-                d.angle += d.speed;
-                const x = Math.cos(d.angle) * d.radiusX;
-                const z = Math.sin(d.angle) * d.radiusZ;
-                const y = Math.sin(time * d.ySpeed + d.startY) * 0.8 + d.yOffset;
-                orb.position.set(x, y, z);
-                const sc = 1 + Math.sin(time * 2 + d.angle) * 0.12;
-                orb.scale.set(sc, sc, sc);
-            });
-            goldLight.intensity = 0.7 + Math.sin(time * 1.2) * 0.3;
-            camera.position.x += (0 - camera.position.x) * 0.02;
-            camera.position.y += (1.5 + Math.sin(time * 0.2) * 0.07 - camera.position.y) * 0.02;
-            camera.lookAt(0, 0.8, 0);
-            renderer.render(scene, camera);
-        }
-        animateScene();
+    <!-- ============ CUSTOM CURSOR ============ -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
 
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-    </script>
-
-    <!-- Main Interactive Logic -->
-    <script>
-        // Preloader
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                document.getElementById('preloader').classList.add('hide');
-            }, 1000);
-        });
-
-        // Ripple Effect (works for both touch and mouse)
-        function addRipple(event, btn) {
-            const ripple = document.createElement('span');
-            ripple.classList.add('ripple');
-            const rect = btn.getBoundingClientRect();
-            const size = Math.max(rect.width, rect.height);
-            ripple.style.width = ripple.style.height = `${size}px`;
-            let clientX, clientY;
-            if (event.touches) {
-                clientX = event.touches[0].clientX;
-                clientY = event.touches[0].clientY;
-            } else {
-                clientX = event.clientX;
-                clientY = event.clientY;
-            }
-            ripple.style.left = `${clientX - rect.left - size/2}px`;
-            ripple.style.top = `${clientY - rect.top - size/2}px`;
-            btn.appendChild(ripple);
-            setTimeout(() => ripple.remove(), 600);
-        }
-        document.querySelectorAll('.btn-glow, .gender-btn, .fingerprint-icon, .send-message-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => addRipple(e, btn));
-            btn.addEventListener('touchstart', (e) => addRipple(e, btn));
-        });
-
-        // Confetti helpers
-        function burstConfetti() {
-            canvasConfetti({ particleCount: 70, spread: 60, origin: { y: 0.6 }, colors: ['#ffd966', '#ffaa33'] });
-        }
-        function heavyConfetti() {
-            canvasConfetti({ particleCount: 120, spread: 90, origin: { y: 0.7 }, colors: ['#ffd966', '#ffaa33', '#ff6b6b'] });
-        }
-
-        // Hearts for female
-        function createHearts() {
-            for (let i = 0; i < 35; i++) {
-                const heart = document.createElement('div');
-                heart.className = 'heart';
-                heart.innerHTML = '❤️';
-                heart.style.left = Math.random() * window.innerWidth + 'px';
-                heart.style.bottom = '0px';
-                document.body.appendChild(heart);
-                setTimeout(() => heart.remove(), 2000);
-            }
-        }
-
-        // Sections
-        const landing = document.getElementById('landingSection');
-        const genderSec = document.getElementById('genderSection');
-        const nameSec = document.getElementById('nameSection');
-        const fingerprintSec = document.getElementById('fingerprintSection');
-        const messageSec = document.getElementById('messageSection');
-        const giftSec = document.getElementById('giftSection');
-
-        let selectedGender = null;
-        let userName = '';
-        let fingerprintVerified = false;
-
-        // Landing -> Gender
-        document.getElementById('getGiftBtn').addEventListener('click', () => {
-            landing.classList.remove('active');
-            genderSec.classList.add('active');
-            burstConfetti();
-        });
-
-        // Gender selection
-        const genderBtns = document.querySelectorAll('.gender-btn');
-        genderBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                selectedGender = btn.getAttribute('data-gender');
-                genderSec.classList.remove('active');
-                nameSec.classList.add('active');
-                burstConfetti();
-            });
-        });
-
-        // Name submission
-        const nameInput = document.getElementById('userName');
-        const nameNextBtn = document.getElementById('nameNextBtn');
-        nameNextBtn.addEventListener('click', () => {
-            const name = nameInput.value.trim();
-            if (name === '') {
-                nameInput.style.borderColor = '#ff6666';
-                setTimeout(() => nameInput.style.borderColor = '', 500);
-                return;
-            }
-            if (name.length < 2) {
-                alert('Please enter a valid name (at least 2 characters)');
-                return;
-            }
-            userName = name;
-            nameSec.classList.remove('active');
-            fingerprintSec.classList.add('active');
-            burstConfetti();
-        });
-
-        // Fingerprint verification
-        const fingerprintIcon = document.getElementById('fingerprintIcon');
-        const fingerprintStatus = document.getElementById('fingerprintStatus');
-        const progressBar = document.getElementById('progressBar');
-        const progressFill = document.getElementById('progressFill');
-
-        function verifyFingerprint() {
-            fingerprintIcon.classList.add('active');
-            fingerprintStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
-            progressBar.style.display = 'block';
-            let progress = 0;
-            const interval = setInterval(() => {
-                progress += 2;
-                progressFill.style.width = progress + '%';
-                if (progress >= 100) {
-                    clearInterval(interval);
-                    fingerprintVerified = true;
-                    fingerprintStatus.innerHTML = '<i class="fas fa-check-circle"></i> Verified! ✨';
-                    fingerprintIcon.style.color = '#4caf50';
-                    setTimeout(() => {
-                        fingerprintSec.classList.remove('active');
-                        document.getElementById('personalMsg').innerHTML = `✨ Eid Day 2 Mubarak, ${userName}! ✨<br>From Saqib`;
-                        messageSec.classList.add('active');
-                        burstConfetti();
-                        if (selectedGender === 'female') createHearts();
-                    }, 500);
-                }
-            }, 30);
-        }
-
-        fingerprintIcon.addEventListener('click', () => {
-            if (!fingerprintVerified) verifyFingerprint();
-        });
-        fingerprintIcon.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            if (!fingerprintVerified) verifyFingerprint();
-        });
-
-        // Open Gift
-        const openGiftBtn = document.getElementById('openGiftBtn');
-        openGiftBtn.addEventListener('click', () => {
-            messageSec.classList.remove('active');
-            giftSec.classList.add('active');
-            heavyConfetti();
-            if (selectedGender === 'female') createHearts();
-            initGiftBox();
-        });
-
-        // 3D Gift Box (lightweight)
-        let giftScene, giftCamera, giftRenderer, giftBox;
-        function initGiftBox() {
-            const canvas = document.getElementById('giftCanvas');
-            const width = canvas.clientWidth;
-            const height = canvas.clientHeight;
-            if (giftRenderer) giftRenderer.dispose();
-            giftScene = new THREE.Scene();
-            giftCamera = new THREE.PerspectiveCamera(45, width/height, 0.1, 1000);
-            giftCamera.position.set(0, 1.5, 4);
-            giftCamera.lookAt(0, 0, 0);
-            giftRenderer = new THREE.WebGLRenderer({ canvas, alpha: true });
-            giftRenderer.setSize(width, height);
-            giftRenderer.setClearColor(0x000000, 0);
-
-            const ambient = new THREE.AmbientLight(0xffffff, 0.6);
-            giftScene.add(ambient);
-            const light = new THREE.DirectionalLight(0xffeebb, 1);
-            light.position.set(2, 3, 4);
-            giftScene.add(light);
-            const backLight = new THREE.PointLight(0xffaa66, 0.5);
-            backLight.position.set(-1, 1, -2);
-            giftScene.add(backLight);
-
-            const boxGeo = new THREE.BoxGeometry(1.2, 1.2, 1.2);
-            const boxMat = new THREE.MeshStandardMaterial({ color: 0xffaa55, metalness: 0.6, roughness: 0.3 });
-            giftBox = new THREE.Mesh(boxGeo, boxMat);
-            giftBox.castShadow = true;
-            giftScene.add(giftBox);
-
-            const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xff6666 });
-            const ribbonH = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.12), ribbonMat);
-            ribbonH.position.y = 0;
-            const ribbonV = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.3, 0.12), ribbonMat);
-            ribbonV.position.y = 0;
-            giftBox.add(ribbonH, ribbonV);
-
-            const bowMat = new THREE.MeshStandardMaterial({ color: 0xff8888 });
-            const bowLeft = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), bowMat);
-            bowLeft.position.set(-0.35, 0.65, 0);
-            const bowRight = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), bowMat);
-            bowRight.position.set(0.35, 0.65, 0);
-            const bowCenter = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), bowMat);
-            bowCenter.position.set(0, 0.65, 0);
-            giftBox.add(bowLeft, bowRight, bowCenter);
-
-            const particleCount = 60;
-            const particleGeo = new THREE.BufferGeometry();
-            const particlePositions = new Float32Array(particleCount * 3);
-            for (let i = 0; i < particleCount; i++) {
-                particlePositions[i*3] = (Math.random() - 0.5) * 2.5;
-                particlePositions[i*3+1] = (Math.random() - 0.5) * 2 + 0.5;
-                particlePositions[i*3+2] = (Math.random() - 0.5) * 2.5;
-            }
-            particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-            const particleMat = new THREE.PointsMaterial({ color: 0xffaa66, size: 0.05, transparent: true, blending: THREE.AdditiveBlending });
-            const particles = new THREE.Points(particleGeo, particleMat);
-            giftScene.add(particles);
-
-            let angle = 0;
-            function animateGift() {
-                requestAnimationFrame(animateGift);
-                angle += 0.02;
-                giftBox.rotation.y = angle;
-                giftBox.rotation.x = Math.sin(angle * 0.8) * 0.2;
-                giftBox.rotation.z = Math.cos(angle * 0.6) * 0.1;
-                particles.rotation.y += 0.01;
-                particles.rotation.x += 0.005;
-                giftRenderer.render(giftScene, giftCamera);
-            }
-            animateGift();
-
-            const blessingDiv = document.getElementById('finalBlessing');
-            if (selectedGender === 'female') {
-                blessingDiv.innerHTML = `💖 Special Love Gift for ${userName}! 💖<br>✨ May Allah grant you a love that is pure, eternal, and fills your life with joy. ✨<br>🌹 You are cherished beyond words. 🌹`;
-            } else {
-                blessingDiv.innerHTML = `🎉 Eid Mubarak, ${userName}! 🎉<br>May your life be filled with happiness, health, and success.`;
-            }
-        }
-
-        // Send Message
-        const sendMessageBtn = document.getElementById('sendMessageBtn');
-        const messageInput = document.getElementById('eidMessage');
-        const modal = document.getElementById('messageModal');
-        const modalText = document.getElementById('modalMessageText');
-        const closeModal = document.getElementById('closeModalBtn');
-        sendMessageBtn.addEventListener('click', () => {
-            let msg = messageInput.value.trim();
-            if (msg === "") msg = "May Allah bless you and your loved ones with endless happiness, peace, and prosperity. Eid Mubarak! ✨";
-            modalText.innerHTML = `"${msg}"<br><br>✨ Your blessing has been sent! ✨`;
-            modal.classList.add('active');
-            canvasConfetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#ffd966', '#ffaa33'] });
-            messageInput.value = "";
-        });
-        closeModal.addEventListener('click', () => modal.classList.remove('active'));
-        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
-
-        // Restart
-        const finalRestart = document.getElementById('finalRestartBtn');
-        finalRestart.addEventListener('click', () => {
-            selectedGender = null;
-            userName = '';
-            fingerprintVerified = false;
-            nameInput.value = '';
-            genderBtns.forEach(btn => btn.classList.remove('selected'));
-            fingerprintIcon.classList.remove('active');
-            fingerprintIcon.style.color = '#ffd966';
-            fingerprintStatus.innerHTML = '';
-            progressBar.style.display = 'none';
-            progressFill.style.width = '0%';
-            giftSec.classList.remove('active');
-            landing.classList.add('active');
-            if (giftRenderer) giftRenderer.dispose();
-        });
-
-        console.log('%c✨ Eid Mubarak – Day 2 | Developed by Saqib ✨', 'color: #ffd966; font-size: 14px; font-weight: bold;');
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
